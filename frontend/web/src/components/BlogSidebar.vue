@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import { CollectionTag, FolderOpened, Star, View } from '@element-plus/icons-vue'
+import { CollectionTag, FolderOpened, Star, UserFilled, View } from '@element-plus/icons-vue'
 
 import { siteConfig } from '@/config/site'
 import { useSiteStore } from '@/stores/site'
@@ -9,6 +9,9 @@ import { formatNumber } from '@/util/format'
 import SidebarCard from './SidebarCard.vue'
 
 const siteStore = useSiteStore()
+
+const ownerName = computed(() => siteStore.owner?.nickname || siteConfig.nickname)
+const ownerAvatar = computed(() => siteStore.owner?.avatar || siteConfig.defaultAvatar)
 
 const sidebarCategories = computed(() => siteStore.topCategories)
 const sidebarTags = computed(() => siteStore.topTags)
@@ -29,8 +32,10 @@ onMounted(() => {
   <div v-loading="siteStore.loading" class="blog-sidebar">
     <el-card class="profile-card" shadow="never">
       <div class="profile">
-        <el-avatar class="profile-avatar" :size="100" :src="siteConfig.avatar" alt="博主头像" />
-        <h2 class="profile-name">{{ siteConfig.nickname }}</h2>
+        <el-avatar class="profile-avatar" :size="100" :src="ownerAvatar" alt="博主头像">
+          <el-icon><UserFilled /></el-icon>
+        </el-avatar>
+        <h2 class="profile-name">{{ ownerName }}</h2>
         <p class="profile-bio">{{ siteConfig.bio }}</p>
 
         <div class="profile-stats">

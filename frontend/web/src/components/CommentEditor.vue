@@ -39,7 +39,12 @@ defineExpose({ reset })
 
 <template>
   <div class="comment-editor">
-    <el-avatar class="comment-editor-avatar" :size="36" :src="siteConfig.avatar" alt="博主头像" />
+    <el-avatar
+      class="comment-editor-avatar"
+      :size="36"
+      :src="siteConfig.defaultAvatar"
+      alt="评论者默认头像"
+    />
     <div class="comment-editor-main">
       <div v-if="replyToNickname" class="reply-target">
         <span>回复 @{{ replyToNickname }}</span>

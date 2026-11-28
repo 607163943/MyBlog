@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import CommentEditor from './CommentEditor.vue'
+import { siteConfig } from '@/config/site'
 import { useCommentStore } from '@/stores/comment'
+import { useSiteStore } from '@/stores/site'
 import type { CommentSubmitDTO, CommentVO } from '@/types/comment'
 import { formatDateTime } from '@/util/format'
 
@@ -11,7 +13,11 @@ const props = defineProps<{
 }>()
 
 const commentStore = useCommentStore()
+const siteStore = useSiteStore()
 const editorRef = ref<InstanceType<typeof CommentEditor>>()
+
+/** 站长评论展示的头像：优先使用站点资料中的头像，缺失时回退默认头像 */
+const ownerAvatar = computed(() => siteStore.owner?.avatar || siteConfig.defaultAvatar)
 
 const commentColors = [
   'var(--el-color-primary)',
@@ -69,7 +75,9 @@ watch(
         <el-avatar
           class="comment-avatar"
           :size="36"
+          :src="comment.isOwner ? ownerAvatar : undefined"
           :style="{ backgroundColor: commentColor(index) }"
+          :alt="comment.isOwner ? '站长头像' : `${comment.nickname}的头像`"
         >
           {{ comment.nickname.slice(0, 1) }}
         </el-avatar>
@@ -77,7 +85,10 @@ watch(
         <div class="comment-main">
           <div class="comment-meta">
             <strong>{{ comment.nickname }}</strong>
-            <span>{{ formatDateTime(comment.createTime) }}</span>
+            <el-tag v-if="comment.isOwner" class="owner-badge" type="success" size="small">
+              博主
+            </el-tag>
+            <span class="comment-time">{{ formatDateTime(comment.createTime) }}</span>
           </div>
           <p class="comment-content">{{ comment.content }}</p>
           <el-button text type="primary" size="small" @click="reply(comment)">回复</el-button>
@@ -91,7 +102,9 @@ watch(
               <el-avatar
                 class="comment-avatar"
                 :size="30"
+                :src="replyItem.isOwner ? ownerAvatar : undefined"
                 :style="{ backgroundColor: commentColor(index + replyIndex + 1) }"
+                :alt="replyItem.isOwner ? '站长头像' : `${replyItem.nickname}的头像`"
               >
                 {{ replyItem.nickname.slice(0, 1) }}
               </el-avatar>
@@ -99,10 +112,13 @@ watch(
               <div class="comment-main">
                 <div class="comment-meta">
                   <strong>{{ replyItem.nickname }}</strong>
+                  <el-tag v-if="replyItem.isOwner" class="owner-badge" type="success" size="small">
+                    博主
+                  </el-tag>
                   <span v-if="replyItem.replyToNickname" class="reply-to">
                     回复 @{{ replyItem.replyToNickname }}
                   </span>
-                  <span>{{ formatDateTime(replyItem.createTime) }}</span>
+                  <span class="comment-time">{{ formatDateTime(replyItem.createTime) }}</span>
                 </div>
                 <p class="comment-content">{{ replyItem.content }}</p>
                 <el-button text type="primary" size="small" @click="reply(replyItem)">
@@ -160,13 +176,24 @@ watch(
   font-weight: 600;
 }
 
-.comment-meta span {
+.comment-meta .comment-time {
   color: var(--el-text-color-secondary);
   font-size: 12px;
 }
 
 .comment-meta .reply-to {
   color: var(--el-color-primary);
+  font-size: 12px;
+}
+
+/* 博主标识：绿色小标签，仅站长本人的评论展示（与 design-web 保持一致） */
+.comment-meta .owner-badge {
+  --el-tag-bg-color: var(--el-color-success-light-9);
+  --el-tag-border-color: var(--el-color-success-light-5);
+  --el-tag-text-color: var(--el-color-success);
+  flex-shrink: 0;
+  font-weight: 500;
+  letter-spacing: 0.5px;
 }
 
 .comment-content {

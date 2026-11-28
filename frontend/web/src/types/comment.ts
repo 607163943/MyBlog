@@ -6,6 +6,8 @@ export interface CommentVO {
   nickname: string
   content: string
   replyToNickname: string | null
+  /** 是否为站长本人的评论（后端按评论邮箱与站长邮箱比对） */
+  isOwner: boolean
   createTime: string
   children: CommentVO[]
 }

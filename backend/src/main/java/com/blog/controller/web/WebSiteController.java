@@ -1,6 +1,7 @@
 package com.blog.controller.web;
 
 import com.blog.common.Result;
+import com.blog.pojo.vo.web.WebSiteOwnerVO;
 import com.blog.pojo.vo.web.WebSiteStatisticsVO;
 import com.blog.service.web.WebSiteService;
 import lombok.RequiredArgsConstructor;
@@ -24,5 +25,13 @@ public class WebSiteController {
     @GetMapping("/statistics")
     public Result<WebSiteStatisticsVO> statistics() {
         return Result.success(webSiteService.getStatistics());
+    }
+
+    /**
+     * 查询站长信息
+     */
+    @GetMapping("/owner")
+    public Result<WebSiteOwnerVO> owner() {
+        return Result.success(webSiteService.getOwner());
     }
 }

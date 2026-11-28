@@ -29,5 +29,6 @@ public interface CommentMapper extends BaseMapper<Comment> {
     /**
      * 前台查询指定文章下已通过的评论
      */
-    List<WebCommentVO> selectApprovedCommentsByArticleId(@Param("articleId") Integer articleId);
+    List<WebCommentVO> selectApprovedCommentsByArticleId(@Param("articleId") Integer articleId,
+                                                         @Param("ownerUserId") Integer ownerUserId);
 }

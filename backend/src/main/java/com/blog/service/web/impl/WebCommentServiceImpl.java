@@ -1,5 +1,6 @@
 package com.blog.service.web.impl;
 
+import com.blog.common.Constants;
 import com.blog.enums.ArticleExceptionEnum;
 import com.blog.enums.CommentExceptionEnum;
 import com.blog.exception.BusinessException;
@@ -40,7 +41,8 @@ public class WebCommentServiceImpl implements WebCommentService {
         if (articleId == null) {
             throw new BusinessException(ArticleExceptionEnum.ARTICLE_NOT_FOUND);
         }
-        List<WebCommentVO> comments = commentMapper.selectApprovedCommentsByArticleId(articleId);
+        List<WebCommentVO> comments = commentMapper.selectApprovedCommentsByArticleId(
+                articleId, Constants.OWNER_USER_ID);
         Map<Integer, WebCommentVO> commentMap = new LinkedHashMap<>();
         for (WebCommentVO comment : comments) {
             comment.setChildren(new ArrayList<>());

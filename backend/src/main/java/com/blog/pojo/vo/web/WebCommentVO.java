@@ -46,6 +46,11 @@ public class WebCommentVO {
     private String replyToNickname;
 
     /**
+     * 是否为站长本人的评论：评论邮箱与站长邮箱一致时为 true，不向前端返回邮箱本身
+     */
+    private Boolean isOwner;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createTime;

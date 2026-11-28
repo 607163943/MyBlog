@@ -26,6 +26,11 @@ public final class Constants {
     public static final int MAX_LIMIT = 50;
 
     /**
+     * 站长用户 ID：个人博客单用户，与种子数据及文章作者约定一致，固定为 id = 1
+     */
+    public static final int OWNER_USER_ID = 1;
+
+    /**
      * 文件存储类型：本地存储
      */
     public static final int FILE_STORAGE_TYPE_LOCAL = 0;

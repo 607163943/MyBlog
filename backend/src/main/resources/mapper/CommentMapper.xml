@@ -55,7 +55,14 @@
                cm.nickname,
                cm.content,
                cm.create_time,
-               rc.nickname AS reply_to_nickname
+               rc.nickname AS reply_to_nickname,
+               CASE
+                   WHEN cm.email IS NOT NULL
+                       AND cm.email &lt;&gt; ''
+                       AND cm.email = (SELECT u.email FROM tb_user u WHERE u.id = #{ownerUserId})
+                   THEN 1
+                   ELSE 0
+               END AS is_owner
         FROM tb_comment cm
         LEFT JOIN tb_comment rc ON rc.id = cm.reply_to_id
         WHERE cm.article_id = #{articleId}

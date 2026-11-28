@@ -5,3 +5,9 @@ export interface SiteStatisticsVO {
   tagCount: number
   viewCount: number
 }
+
+/** 站长信息 */
+export interface SiteOwnerVO {
+  nickname: string | null
+  avatar: string | null
+}
