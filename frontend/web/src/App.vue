@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
 
+import AppContextMenu from '@/components/AppContextMenu.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import AppHeader from '@/components/AppHeader.vue'
-import BackToTop from '@/components/BackToTop.vue'
+import SideToolbar from '@/components/SideToolbar.vue'
+import UniverseBackground from '@/components/UniverseBackground.vue'
+import { useTheme } from '@/composables/useTheme'
+
+const { isDark } = useTheme()
 </script>
 
 <template>
+  <!-- 星空背景只在暗色主题下挂载：亮色不创建画布，也不启动动画 -->
+  <UniverseBackground v-if="isDark" />
+
   <div class="app-shell">
     <AppHeader />
 
@@ -20,12 +28,16 @@ import BackToTop from '@/components/BackToTop.vue'
 
     <AppFooter />
 
-    <BackToTop />
+    <SideToolbar />
+    <AppContextMenu />
   </div>
 </template>
 
 <style scoped>
 .app-shell {
+  /* 抬升页面内容，压在 UniverseBackground 的固定画布之上 */
+  position: relative;
+  z-index: 1;
   display: flex;
   min-height: 100vh;
   flex-direction: column;

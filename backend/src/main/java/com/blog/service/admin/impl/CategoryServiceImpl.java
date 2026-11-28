@@ -1,7 +1,8 @@
 package com.blog.service.admin.impl;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.blog.enums.CategoryExceptionEnum;
@@ -15,7 +16,6 @@ import com.blog.pojo.vo.admin.CategoryVO;
 import com.blog.pojo.vo.PageVO;
 import com.blog.service.admin.CategoryService;
 import com.blog.util.PageUtil;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,11 +31,16 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
     public PageVO<CategoryVO> pageQuery(CategoryPageQueryDTO dto) {
         PageQueryDTO query = PageUtil.checkPage(dto);
 
-        Page<CategoryVO> page = new Page<>(query.getPage(), query.getPageSize());
-        IPage<CategoryVO> pageResult = baseMapper.selectCategoryPage(page, dto.getName());
+        Page<Category> pageResult = lambdaQuery()
+                .like(StrUtil.isNotBlank(dto.getName()), Category::getName, dto.getName())
+                .orderByAsc(Category::getSort)
+                .orderByAsc(Category::getId)
+                .page(new Page<>(query.getPage(), query.getPageSize()));
+
+        List<CategoryVO> records = BeanUtil.copyToList(pageResult.getRecords(), CategoryVO.class);
 
         PageVO<CategoryVO> pageVO = new PageVO<>();
-        pageVO.setRecords(pageResult.getRecords());
+        pageVO.setRecords(records);
         pageVO.setTotal(pageResult.getTotal());
         pageVO.setSize(pageResult.getSize());
         pageVO.setPages(pageResult.getPages());
@@ -44,22 +49,17 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
 
     @Override
     public CategoryVO getCategoryById(Integer id) {
-        if (id == null) {
-            throw new BusinessException(CategoryExceptionEnum.CATEGORY_NOT_FOUND);
-        }
         Category category = getById(id);
         if (category == null) {
             throw new BusinessException(CategoryExceptionEnum.CATEGORY_NOT_FOUND);
         }
-        CategoryVO categoryVO = new CategoryVO();
-        BeanUtils.copyProperties(category, categoryVO);
-        return categoryVO;
+        return BeanUtil.copyProperties(category, CategoryVO.class);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addCategory(CategoryDTO dto) {
-        String name = normalizeName(dto.getName());
+        String name = dto.getName().trim();
         checkNameUnique(name, null);
 
         Category category = new Category();
@@ -76,7 +76,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         if (existing == null) {
             throw new BusinessException(CategoryExceptionEnum.CATEGORY_NOT_FOUND);
         }
-        String name = normalizeName(dto.getName());
+        String name = dto.getName().trim();
         checkNameUnique(name, dto.getId());
 
         Category category = new Category();
@@ -101,13 +101,6 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
             throw new BusinessException(CategoryExceptionEnum.CATEGORY_DELETE_IDS_REQUIRED);
         }
         removeByIds(ids);
-    }
-
-    /**
-     * 去除名称首尾空格
-     */
-    private String normalizeName(String name) {
-        return name.trim();
     }
 
     /**

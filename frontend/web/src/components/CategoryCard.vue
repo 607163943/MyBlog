@@ -55,8 +55,9 @@ function formatViews(views: number) {
   flex-direction: column;
   border: 1px solid var(--el-border-color-light);
   border-radius: var(--app-card-radius);
-  background-color: var(--el-bg-color);
+  background-color: var(--app-card-bg);
   transition:
+    background-color 0.4s ease,
     border-color var(--el-transition-duration-fast),
     box-shadow var(--app-card-hover-duration),
     transform var(--el-transition-duration-fast);
@@ -145,6 +146,18 @@ function formatViews(views: number) {
   color: var(--el-text-color-secondary);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+
+/* 主题切换：标题栏分隔线与小字平滑过渡（悬浮仍用 fast 过渡） */
+.category-card__top {
+  transition: border-bottom-color 0.4s ease;
+}
+
+.category-card__total,
+.category-card__hot-item,
+.category-card__hot-index,
+.category-card__hot-views {
+  transition: color 0.4s ease;
 }
 
 .category-card__empty {

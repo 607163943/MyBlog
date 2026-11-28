@@ -1,7 +1,8 @@
 package com.blog.service.admin.impl;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.blog.enums.TagExceptionEnum;
@@ -15,7 +16,6 @@ import com.blog.pojo.vo.PageVO;
 import com.blog.pojo.vo.admin.TagVO;
 import com.blog.service.admin.TagService;
 import com.blog.util.PageUtil;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,11 +31,15 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, Tag> implements TagSe
     public PageVO<TagVO> pageQuery(TagPageQueryDTO dto) {
         PageQueryDTO query = PageUtil.checkPage(dto);
 
-        Page<TagVO> page = new Page<>(query.getPage(), query.getPageSize());
-        IPage<TagVO> pageResult = baseMapper.selectTagPage(page, dto.getName());
+        Page<Tag> pageResult = lambdaQuery()
+                .like(StrUtil.isNotBlank(dto.getName()), Tag::getName, dto.getName())
+                .orderByAsc(Tag::getId)
+                .page(new Page<>(query.getPage(), query.getPageSize()));
+
+        List<TagVO> records = BeanUtil.copyToList(pageResult.getRecords(), TagVO.class);
 
         PageVO<TagVO> pageVO = new PageVO<>();
-        pageVO.setRecords(pageResult.getRecords());
+        pageVO.setRecords(records);
         pageVO.setTotal(pageResult.getTotal());
         pageVO.setSize(pageResult.getSize());
         pageVO.setPages(pageResult.getPages());
@@ -44,22 +48,17 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, Tag> implements TagSe
 
     @Override
     public TagVO getTagById(Integer id) {
-        if (id == null) {
-            throw new BusinessException(TagExceptionEnum.TAG_NOT_FOUND);
-        }
         Tag tag = getById(id);
         if (tag == null) {
             throw new BusinessException(TagExceptionEnum.TAG_NOT_FOUND);
         }
-        TagVO tagVO = new TagVO();
-        BeanUtils.copyProperties(tag, tagVO);
-        return tagVO;
+        return BeanUtil.copyProperties(tag, TagVO.class);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addTag(TagDTO dto) {
-        String name = normalizeName(dto.getName());
+        String name = dto.getName().trim();
         checkNameUnique(name, null);
 
         Tag tag = new Tag();
@@ -74,7 +73,7 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, Tag> implements TagSe
         if (existing == null) {
             throw new BusinessException(TagExceptionEnum.TAG_NOT_FOUND);
         }
-        String name = normalizeName(dto.getName());
+        String name = dto.getName().trim();
         checkNameUnique(name, dto.getId());
 
         Tag tag = new Tag();
@@ -97,13 +96,6 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, Tag> implements TagSe
             throw new BusinessException(TagExceptionEnum.TAG_DELETE_IDS_REQUIRED);
         }
         removeByIds(ids);
-    }
-
-    /**
-     * 去除名称首尾空格
-     */
-    private String normalizeName(String name) {
-        return name.trim();
     }
 
     /**

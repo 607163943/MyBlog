@@ -42,30 +42,67 @@ select {
   --app-content-width-wide: 1200px;
   --app-sidebar-width: 300px;
   --app-gutter: 24px;
+  /* 侧栏收拢 / 展开动画时长：主栏拉宽、列间距收窄与侧栏滑出淡出共用 */
+  --app-sidebar-collapse-duration: 400ms;
   /* 所有卡片共用同一圆角：统计条、文章卡片、侧边栏卡片、详情页卡片等 */
   --app-card-radius: 15px;
-  /* 卡片悬浮阴影：文章卡片、用户信息卡片、侧边栏可悬浮卡片共用 */
+  /* 非 el-card 的自定义卡片底色：亮色下与 el-card 一致，暗色下为压暗后的半透明色 */
+  --app-card-bg: var(--el-bg-color);
+  /* 卡片静置阴影与悬浮阴影：文章卡片、分类 / 标签卡片、用户信息卡片等共用 */
+  --app-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.04);
   --app-card-hover-shadow: 0 7px 23px rgba(31, 45, 61, 0.15);
+  /* 标签卡片的轻量悬浮阴影 */
+  --app-card-hover-shadow-soft: 0 8px 20px rgba(31, 45, 61, 0.07);
   /* 卡片悬浮阴影的过渡时长：放慢让阴影渐显 */
-  --app-card-hover-duration: 1s;
+  --app-card-hover-duration: 500ms;
   /* 正文级说明文字（文章摘要、博主简介、统计标签）：比 EP secondary 的 #909399 更深 */
   --app-text-color-body: #4c4948;
-}
-
-html,
-body {
-  height: 100%;
-}
-
-body {
-  color: var(--el-text-color-primary);
-  background-color: hsla(39, 80%, 96%, 1);
-  background-image:
+  /* 页面底色与渐变光斑：亮色为暖米色，暗色见下方 html.dark 覆盖 */
+  --app-page-bg: hsla(39, 80%, 96%, 1);
+  --app-page-bg-image:
     radial-gradient(at 86% 22%, hsla(35, 84%, 86%, 0.38) 0px, transparent 50%),
     radial-gradient(at 41% 85%, hsla(48, 89%, 90%, 0.48) 0px, transparent 50%),
     radial-gradient(at 0% 50%, hsla(190, 45%, 86%, 0.18) 0px, transparent 50%),
     radial-gradient(at 80% 50%, hsla(48, 0%, 98%, 0.75) 0px, transparent 50%);
+}
+
+/* 暗色主题：沿用亮色的「底色 + 四处光斑」结构，换成深蓝绿配色 */
+html.dark {
+  /* 卡片底色：在 EP overlay 深灰基础上再压暗，再以半透明呈现，
+   * 让页面背景的青绿 / 蓝紫光斑透过卡片（el-card 与自定义卡片共用） */
+  --app-card-bg: rgba(18, 18, 18, 0.97);
+  --app-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.28);
+  /* 卡片悬浮：由黑色投影改为青蓝霓虹描边 + 外发光（参照设计截图） */
+  --app-card-hover-shadow:
+    0 0 0 1px rgba(47, 170, 225, 0.42), 0 0 8px rgba(47, 170, 225, 0.2),
+    0 0 16px rgba(47, 170, 225, 0.1), inset 0 0 12px rgba(47, 170, 225, 0.06);
+  /* 标签卡片的轻量版本：描边与光晕都更收敛 */
+  --app-card-hover-shadow-soft:
+    0 0 0 1px rgba(47, 170, 225, 0.26), 0 0 8px rgba(47, 170, 225, 0.12),
+    0 0 14px rgba(47, 170, 225, 0.07);
+  --app-text-color-body: #b3b8c2;
+  --app-page-bg: hsla(220, 30%, 8%, 1);
+  --app-page-bg-image:
+    radial-gradient(at 16% 13%, hsla(213, 39%, 12%, 1) 0px, transparent 50%),
+    radial-gradient(at 68% 45%, hsla(163, 85%, 50%, 0.3) 0px, transparent 50%),
+    radial-gradient(at 80% 100%, hsla(243, 65%, 25%, 0.4) 0px, transparent 50%),
+    radial-gradient(at 0% 0%, hsla(183, 80%, 30%, 0.5) 0px, transparent 50%);
+}
+
+/* 页面底色是固定背景：渐变光斑跟随视口而不是页面高度，滚动时不会出现
+ * 「渐变图在一屏处结束、下方只剩纯色」的断层；固定背景不被支持时
+ * （如部分移动端浏览器）退化为随页面滚动，body 高度随内容撑开同样不会断层 */
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--el-text-color-primary);
+  background-color: var(--app-page-bg);
+  background-image: var(--app-page-bg-image);
   background-repeat: no-repeat;
+  background-attachment: fixed;
   font-family: var(--el-font-family);
   font-size: var(--el-font-size-base);
   line-height: 1.6;
@@ -74,7 +111,7 @@ body {
 }
 
 #app {
-  min-height: 100%;
+  min-height: 100vh;
 }
 
 h1,
@@ -125,6 +162,55 @@ a {
   grid-template-columns: minmax(0, 1fr) var(--app-sidebar-width);
   gap: var(--app-gutter);
   align-items: start;
+}
+
+/* 侧栏收拢（右键菜单 / 右下角工具组）：宽屏下保留第二列轨道，从 300px 平滑收到 0，
+ * 主栏与其中的卡片随之延长到整行；≤1024px 单栏布局直接隐藏侧栏（见文末媒体查询） */
+@media (min-width: 1025px) {
+  .layout-with-aside {
+    transition:
+      grid-template-columns var(--app-sidebar-collapse-duration) ease,
+      column-gap var(--app-sidebar-collapse-duration) ease;
+  }
+
+  /* 侧栏内容固定为侧栏宽度：收拢时被裁切而不是压窄，避免文字在动画中反复换行；
+   * 动画期间由 html.sidebar-animating 打开 overflow 裁剪，平时保留可见，
+   * 以免裁掉卡片悬浮阴影 */
+  .layout-with-aside > aside {
+    visibility: visible;
+    transition:
+      display var(--app-sidebar-collapse-duration) allow-discrete,
+      visibility var(--app-sidebar-collapse-duration) ease;
+  }
+
+  .layout-with-aside > aside > * {
+    width: var(--app-sidebar-width);
+    transition:
+      opacity 0.28s ease,
+      transform var(--app-sidebar-collapse-duration) ease;
+  }
+
+  html.sidebar-animating .layout-with-aside > aside {
+    overflow: hidden;
+  }
+
+  html.sidebar-hidden .layout-with-aside {
+    /* 第二列与列间距同时收为 0：主栏卡片随之平滑拉宽 */
+    grid-template-columns: minmax(0, 1fr) 0px;
+    column-gap: 0px;
+  }
+
+  /* 动画结束后再移出布局，避免侧栏比主栏高时在主栏下方留出空白 */
+  html.sidebar-hidden .layout-with-aside > aside {
+    display: none;
+    visibility: hidden;
+  }
+
+  /* 侧栏向右滑出并淡出，展开时反向滑入 */
+  html.sidebar-hidden .layout-with-aside > aside > * {
+    opacity: 0;
+    transform: translateX(14px);
+  }
 }
 
 .layout-main {
@@ -218,6 +304,19 @@ a {
 @media (max-width: 1024px) {
   .layout-with-aside {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 单栏布局下侧栏在正文下方，收拢直接隐藏，不做滑出动画 */
+  html.sidebar-hidden .layout-with-aside > aside {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-with-aside,
+  .layout-with-aside > aside,
+  .layout-with-aside > aside > * {
+    transition: none;
   }
 }
 

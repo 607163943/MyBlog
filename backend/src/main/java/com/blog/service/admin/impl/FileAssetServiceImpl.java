@@ -137,19 +137,6 @@ public class FileAssetServiceImpl extends ServiceImpl<FileAssetMapper, FileAsset
     }
 
     @Override
-    public Integer resolveFileAssetIdByUrl(String url) {
-        String objectKey = extractLocalObjectKey(url);
-        if (objectKey == null) {
-            return null;
-        }
-        FileAsset fileAsset = getOne(new LambdaQueryWrapper<FileAsset>()
-                .eq(FileAsset::getStorageType, Constants.FILE_STORAGE_TYPE_LOCAL)
-                .eq(FileAsset::getBucket, "")
-                .eq(FileAsset::getObjectKey, objectKey), false);
-        return fileAsset == null ? null : fileAsset.getId();
-    }
-
-    @Override
     public List<Integer> resolveFileAssetIdsByContent(String content) {
         if (StrUtil.isBlank(content)) {
             return Collections.emptyList();

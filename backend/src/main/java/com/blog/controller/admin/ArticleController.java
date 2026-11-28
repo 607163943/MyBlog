@@ -4,6 +4,7 @@ import com.blog.annotation.OperationLog;
 import com.blog.common.Result;
 import com.blog.pojo.dto.admin.ArticleDTO;
 import com.blog.pojo.dto.admin.ArticlePageQueryDTO;
+import com.blog.pojo.vo.admin.ArticleDetailVO;
 import com.blog.pojo.vo.admin.ArticleSortVO;
 import com.blog.pojo.vo.admin.ArticleVO;
 import com.blog.pojo.vo.PageVO;
@@ -42,10 +43,10 @@ public class ArticleController {
     }
 
     /**
-     * 根据 ID 查询文章
+     * 根据 ID 查询文章详情
      */
     @GetMapping("/{id}")
-    public Result<ArticleVO> getById(@PathVariable Integer id) {
+    public Result<ArticleDetailVO> getById(@PathVariable Integer id) {
         return Result.success(articleService.getArticleById(id));
     }
 

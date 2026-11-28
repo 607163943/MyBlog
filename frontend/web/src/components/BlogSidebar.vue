@@ -119,7 +119,10 @@ onMounted(() => {
 
 /* 博主信息：头像、昵称、简介、社交图标自上而下居中排列 */
 .profile-card {
-  transition: box-shadow var(--app-card-hover-duration);
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow var(--app-card-hover-duration);
 }
 
 .profile-card:hover {
@@ -206,7 +209,7 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #5e5b5a;
+  color: var(--el-text-color-regular);
   font-size: 27px;
   line-height: 1;
   transition: color var(--el-transition-duration-fast);
@@ -282,6 +285,7 @@ onMounted(() => {
   min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: transform var(--el-transition-duration);
 }
 
 .category-count {
@@ -289,11 +293,19 @@ onMounted(() => {
   color: var(--el-text-color-secondary);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  transition: color var(--el-transition-duration-fast);
+  transition:
+    color var(--el-transition-duration-fast),
+    transform var(--el-transition-duration);
+}
+
+/* 悬浮态：文字向行内收进，配合底色形成轻微的内缩反馈 */
+.category-item:hover .category-name {
+  transform: translateX(6px);
 }
 
 .category-item:hover .category-count {
   color: var(--el-color-primary);
+  transform: translateX(-6px);
 }
 
 .tag-cloud {
@@ -323,6 +335,15 @@ onMounted(() => {
   margin-left: 6px;
   font-size: 12px;
   opacity: 0.65;
+}
+
+/* 主题切换：侧栏标题与正文颜色平滑过渡（链接和分类项已有 hover 过渡） */
+.profile-name,
+.profile-bio,
+.recommend-title,
+.recommend-views,
+.recommend-views .el-icon {
+  transition: color 0.4s ease;
 }
 
 @media (max-width: 1024px) and (min-width: 641px) {

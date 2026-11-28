@@ -16,12 +16,20 @@
   border: 1px solid var(--el-border-color-light);
   border-radius: var(--el-card-border-radius);
   box-shadow: none;
+  /* 主题切换时卡片底色与描边与其他自定义卡片保持同一节奏 */
+  transition-duration: 0.4s;
 }
 
 .el-card.is-always-shadow,
 .el-card.is-hover-shadow,
 .el-card.is-hover-shadow:hover {
   box-shadow: none;
+}
+
+/* 暗色主题：el-card 与自定义卡片统一为压暗后的半透明底色，透出页面背景光斑。
+ * 只改卡片自身背景，不动卡内控件（输入框等仍保持 EP overlay 实色） */
+html.dark .el-card {
+  background-color: var(--app-card-bg);
 }
 
 .el-card__header {

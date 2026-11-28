@@ -73,6 +73,7 @@ public class ArticleDTO {
     /**
      * 文章状态：0-草稿，1-已发布
      */
+    @NotNull(message = "文章状态不能为空")
     @Min(value = 0, message = "文章状态不正确")
     @Max(value = 1, message = "文章状态不正确")
     private Integer status;

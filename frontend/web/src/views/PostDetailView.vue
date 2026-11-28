@@ -8,6 +8,7 @@ import 'md-editor-v3/lib/preview.css'
 import BlogSidebar from '@/components/BlogSidebar.vue'
 import CommentSection from '@/components/CommentSection.vue'
 import PostMeta from '@/components/PostMeta.vue'
+import { useTheme } from '@/composables/useTheme'
 import { useArticleStore } from '@/stores/article'
 import { useCommentStore } from '@/stores/comment'
 import { parsePositiveInt } from '@/util/route'
@@ -15,6 +16,7 @@ import { setPageTitle } from '@/util/title'
 
 const route = useRoute()
 const router = useRouter()
+const { isDark } = useTheme()
 const articleStore = useArticleStore()
 const commentStore = useCommentStore()
 
@@ -96,6 +98,7 @@ watch(post, (current) => {
             <MdPreview
               :id="previewId"
               :model-value="post.content"
+              :theme="isDark ? 'dark' : 'light'"
               preview-theme="default"
               code-theme="github"
               language="zh-CN"
@@ -242,9 +245,6 @@ watch(post, (current) => {
   flex: 1;
 }
 
-.article-original {
-  flex-shrink: 0;
-}
 
 /* 正文 Markdown 预览（md-editor-v3 MdPreview）：排版对齐设计稿的正文样式 */
 .article-body :deep(.md-editor) {
@@ -414,78 +414,14 @@ watch(post, (current) => {
   white-space: nowrap;
 }
 
-.comment-editor {
-  display: flex;
-  gap: 14px;
-}
-
-.comment-editor-main {
-  min-width: 0;
-  flex: 1;
-}
-
-.comment-editor-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 10px;
-}
-
-.comment-hint {
-  color: var(--el-text-color-placeholder);
-  font-size: 12px;
-}
-
-.comment-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.comment-item {
-  display: flex;
-  gap: 14px;
-  padding: 16px 0;
-  border-top: 1px solid var(--el-border-color-lighter);
-}
-
-.comment-item:first-child {
-  padding-top: 0;
-  border-top: none;
-}
-
-.comment-avatar {
-  flex-shrink: 0;
-  color: var(--el-color-white);
-  font-size: 14px;
-}
-
-.comment-main {
-  min-width: 0;
-  flex: 1;
-}
-
-.comment-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.comment-meta strong {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.comment-meta span {
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-}
-
-.comment-content {
-  margin: 8px 0 4px;
-  color: var(--el-text-color-regular);
-  font-size: 14px;
-  line-height: 1.8;
+/* 主题切换：标题、正文与前后篇导航文字颜色平滑过渡 */
+.article-title,
+.article-body :deep(.md-editor-preview),
+.article-body :deep(.md-editor-preview h2),
+.article-taxonomy-label,
+.article-nav-label,
+.article-nav-title {
+  transition: color 0.4s ease;
 }
 
 @media (max-width: 768px) {
@@ -499,14 +435,6 @@ watch(post, (current) => {
 
   .article-nav {
     flex-direction: column;
-  }
-
-  .comment-editor > :first-child {
-    display: none;
-  }
-
-  .comment-editor-actions {
-    flex-wrap: wrap;
   }
 }
 </style>

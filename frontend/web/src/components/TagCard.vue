@@ -32,7 +32,7 @@ const { tag } = defineProps<{
   padding: 14px 16px;
   border: 1px solid var(--el-border-color-light);
   border-radius: var(--app-card-radius);
-  background-color: var(--el-bg-color);
+  background-color: var(--app-card-bg);
   transition:
     border-color var(--el-transition-duration-fast),
     background-color var(--el-transition-duration-fast),
@@ -43,7 +43,7 @@ const { tag } = defineProps<{
 .tag-card:hover {
   border-color: var(--el-color-primary-light-5);
   background-color: var(--el-color-primary-light-9);
-  box-shadow: 0 8px 20px rgba(31, 45, 61, 0.07);
+  box-shadow: var(--app-card-hover-shadow-soft);
   transform: translateY(-2px);
 }
 
@@ -76,6 +76,11 @@ const { tag } = defineProps<{
   color: var(--el-text-color-secondary);
   font-size: 12px;
   line-height: 1.4;
+}
+
+.tag-card__name,
+.tag-card__count {
+  transition: color 0.4s ease;
 }
 
 @media (max-width: 640px) {

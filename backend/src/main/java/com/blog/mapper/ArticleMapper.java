@@ -33,11 +33,6 @@ public interface ArticleMapper extends BaseMapper<Article> {
                                        @Param("categoryId") Integer categoryId);
 
     /**
-     * 根据 ID 查询文章详情（含分类名称、作者昵称）
-     */
-    ArticleVO selectArticleDetailById(@Param("id") Integer id);
-
-    /**
      * 查询分类内最大排序值，用于首次发布时追加到分类末尾
      */
     Integer selectMaxCategorySort(@Param("categoryId") Integer categoryId);

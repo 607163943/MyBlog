@@ -1,5 +1,27 @@
-/** 文章返回实体 */
+/** 文章列表返回实体 */
 export interface ArticleVO {
+  id: number
+  title: string
+  description: string | null
+  cover: string | null
+  /** 封面文件 ID */
+  coverFileId: number | null
+  /** 所属分类 ID，0 表示无分类 */
+  categoryId: number
+  categoryName: string | null
+  /** 分类内排序值，null 表示未编号 */
+  categorySort: number | null
+  authorId: number
+  status: number
+  viewCount: number
+  /** 首次发布时间，草稿为 null */
+  publishTime: string | null
+  createTime: string
+  updateTime: string
+}
+
+/** 文章详情返回实体（编辑页） */
+export interface ArticleDetailVO {
   id: number
   title: string
   description: string | null
@@ -9,13 +31,11 @@ export interface ArticleVO {
   coverFileId: number | null
   /** 所属分类 ID，0 表示无分类 */
   categoryId: number
-  categoryName: string | null
   /** 分类内排序值，null 表示未编号 */
   categorySort: number | null
-  /** 标签 ID 列表，列表查询不返回该字段 */
+  /** 标签 ID 列表 */
   tagIds: number[] | null
   authorId: number
-  authorName: string | null
   status: number
   viewCount: number
   /** 首次发布时间，草稿为 null */

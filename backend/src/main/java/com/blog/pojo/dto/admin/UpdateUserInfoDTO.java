@@ -33,7 +33,7 @@ public class UpdateUserInfoDTO {
     private String avatar;
 
     /**
-     * 头像文件 ID，为空时按上传接口返回的 URL 反查
+     * 头像文件 ID，可为空
      */
     private Integer avatarFileId;
 }

@@ -5,6 +5,7 @@ import cn.hutool.cache.impl.TimedCache;
 import cn.hutool.captcha.CaptchaUtil;
 import cn.hutool.captcha.LineCaptcha;
 import cn.hutool.captcha.generator.RandomGenerator;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -17,6 +18,7 @@ import com.blog.mapper.UserMapper;
 import com.blog.pojo.dto.admin.ChangePasswordDTO;
 import com.blog.pojo.dto.admin.UpdateUserInfoDTO;
 import com.blog.pojo.dto.admin.UserLoginDTO;
+import com.blog.pojo.po.FileAsset;
 import com.blog.pojo.po.User;
 import com.blog.pojo.vo.admin.CaptchaVO;
 import com.blog.pojo.vo.admin.LoginVO;
@@ -25,7 +27,6 @@ import com.blog.service.admin.FileRefService;
 import com.blog.service.admin.FileAssetService;
 import com.blog.service.admin.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,8 +60,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Override
     public LoginVO login(UserLoginDTO dto) {
-        String username = dto.getUsername() == null ? "" : dto.getUsername().trim();
-        String password = dto.getPassword() == null ? "" : dto.getPassword();
+        String username = dto.getUsername().trim();
+        String password = dto.getPassword();
 
         User user = getOne(new LambdaQueryWrapper<User>().eq(User::getUsername, username));
         // 当前阶段密码暂用明文比对
@@ -83,9 +84,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (user == null) {
             throw new BusinessException(UserExceptionEnum.USER_NOT_FOUND);
         }
-        UserInfoVO userInfoVO = new UserInfoVO();
-        BeanUtils.copyProperties(user, userInfoVO);
-        return userInfoVO;
+        return BeanUtil.copyProperties(user, UserInfoVO.class);
     }
 
     @Override
@@ -107,14 +106,18 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException(UserExceptionEnum.USER_NOT_FOUND);
         }
 
-        String nickname = dto.getNickname() == null ? "" : dto.getNickname().trim();
+        String nickname = dto.getNickname().trim();
 
         String email = dto.getEmail() == null ? "" : dto.getEmail().trim();
 
         String avatar = dto.getAvatar() == null ? "" : dto.getAvatar().trim();
-        Integer avatarFileId = resolveAvatarFileId(dto.getAvatarFileId(), avatar);
+        Integer avatarFileId = dto.getAvatarFileId();
         if (avatarFileId != null) {
-            String url = fileAssetService.buildUrl(fileAssetService.getById(avatarFileId));
+            FileAsset fileAsset = fileAssetService.getById(avatarFileId);
+            if (fileAsset == null) {
+                throw new BusinessException(FileExceptionEnum.FILE_NOT_FOUND);
+            }
+            String url = fileAssetService.buildUrl(fileAsset);
             if (url != null) {
                 avatar = url;
             }
@@ -135,28 +138,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                         : Collections.singletonList(avatarFileId));
     }
 
-    /**
-     * 解析头像文件 ID：优先使用前端提交的 fileId，缺失时按本地 URL 反查
-     */
-    private Integer resolveAvatarFileId(Integer requestedFileId, String avatarUrl) {
-        if (requestedFileId != null) {
-            if (fileAssetService.getById(requestedFileId) == null) {
-                throw new BusinessException(FileExceptionEnum.FILE_NOT_FOUND);
-            }
-            return requestedFileId;
-        }
-        if (avatarUrl == null || avatarUrl.isEmpty()) {
-            return null;
-        }
-        return fileAssetService.resolveFileAssetIdByUrl(avatarUrl);
-    }
-
     @Override
     public void changePassword(ChangePasswordDTO dto) {
-        String oldPassword = dto.getOldPassword() == null ? "" : dto.getOldPassword();
-        String newPassword = dto.getNewPassword() == null ? "" : dto.getNewPassword();
-        String captchaKey = dto.getCaptchaKey() == null ? "" : dto.getCaptchaKey().trim();
-        String captchaCode = dto.getCaptchaCode() == null ? "" : dto.getCaptchaCode().trim();
+        String oldPassword = dto.getOldPassword();
+        String newPassword = dto.getNewPassword();
+        String captchaKey = dto.getCaptchaKey().trim();
+        String captchaCode = dto.getCaptchaCode().trim();
 
         // 验证码一次性使用：先取出并移除，无论校验是否通过都作废
         String cachedCode = CAPTCHA_CACHE.get(captchaKey, false);

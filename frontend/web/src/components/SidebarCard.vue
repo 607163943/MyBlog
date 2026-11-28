@@ -24,7 +24,10 @@ defineProps<{
 
 <style scoped>
 .sidebar-card.is-hoverable {
-  transition: box-shadow var(--app-card-hover-duration);
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow var(--app-card-hover-duration);
 }
 
 .sidebar-card.is-hoverable:hover {
@@ -46,6 +49,11 @@ defineProps<{
   color: var(--el-text-color-primary);
   font-size: 15px;
   font-weight: 600;
+}
+
+.sidebar-card-icon,
+.sidebar-card-title {
+  transition: color 0.4s ease;
 }
 
 :deep(.el-card__body) {

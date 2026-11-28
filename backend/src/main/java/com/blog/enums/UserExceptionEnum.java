@@ -11,11 +11,6 @@ import lombok.Getter;
 public enum UserExceptionEnum implements ExceptionEnum {
 
     /**
-     * 用户名或密码为空
-     */
-    USERNAME_OR_PASSWORD_EMPTY(101, "用户名和密码不能为空", 400),
-
-    /**
      * 用户名或密码错误
      */
     USERNAME_OR_PASSWORD_ERROR(102, "用户名或密码错误", 401),

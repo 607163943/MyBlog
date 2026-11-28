@@ -5,7 +5,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * 文章返回结果
@@ -29,11 +28,6 @@ public class ArticleVO {
      * 文章描述 / 摘要
      */
     private String description;
-
-    /**
-     * 文章正文（Markdown 格式），仅详情返回
-     */
-    private String content;
 
     /**
      * 封面图片地址
@@ -61,19 +55,9 @@ public class ArticleVO {
     private Integer categorySort;
 
     /**
-     * 标签 ID 列表
-     */
-    private List<Integer> tagIds;
-
-    /**
      * 作者 ID
      */
     private Integer authorId;
-
-    /**
-     * 作者昵称
-     */
-    private String authorName;
 
     /**
      * 文章状态：0-草稿，1-已发布

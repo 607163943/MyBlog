@@ -69,11 +69,11 @@ watch(
   grid-template-columns: minmax(0, 1fr);
   padding: 26px 28px;
   border-radius: var(--app-card-radius);
-  background-color: var(--el-bg-color);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    0 2px 6px rgba(0, 0, 0, 0.04);
-  transition: box-shadow var(--app-card-hover-duration);
+  background-color: var(--app-card-bg);
+  box-shadow: var(--app-card-shadow);
+  transition:
+    background-color 0.4s ease,
+    box-shadow var(--app-card-hover-duration);
 }
 
 .post-item:hover {
@@ -118,6 +118,7 @@ watch(
   margin: 10px 0 0;
   color: var(--app-text-color-body);
   line-height: 1.75;
+  transition: color 0.4s ease;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }

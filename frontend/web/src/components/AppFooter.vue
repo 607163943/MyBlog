@@ -19,5 +19,6 @@ import { siteConfig } from '@/config/site'
   color: var(--el-text-color-secondary);
   font-size: 12px;
   text-align: center;
+  transition: color 0.4s ease;
 }
 </style>

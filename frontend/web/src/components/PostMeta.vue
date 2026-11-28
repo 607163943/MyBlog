@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Calendar, Folder, PriceTag, View } from '@element-plus/icons-vue'
+import { Calendar, Folder, View } from '@element-plus/icons-vue'
 
 import type { ArticleVO } from '@/types/article'
 import { formatDate, formatNumber } from '@/util/format'
+import TagIcon from './TagIcon.vue'
 
 const { post, activeTagId } = defineProps<{
   post: ArticleVO
@@ -40,17 +41,18 @@ function tagLink(tagId: number) {
     </RouterLink>
 
     <span class="meta-item post-tags">
-      <el-icon><PriceTag /></el-icon>
       <span class="post-tags-links">
-        <RouterLink
-          v-for="tag in post.tags"
-          :key="tag.id"
-          class="post-tag"
-          :class="{ 'is-active': tag.id === activeTagId }"
-          :to="tagLink(tag.id)"
-        >
-          {{ tag.name }}
-        </RouterLink>
+        <template v-for="(tag, index) in post.tags" :key="tag.id">
+          <span v-if="index > 0" class="post-tag-sep" aria-hidden="true">·</span>
+          <RouterLink
+            class="post-tag"
+            :class="{ 'is-active': tag.id === activeTagId }"
+            :to="tagLink(tag.id)"
+          >
+            <el-icon class="post-tag-icon"><TagIcon /></el-icon>
+            {{ tag.name }}
+          </RouterLink>
+        </template>
       </span>
     </span>
   </div>
@@ -107,22 +109,49 @@ function tagLink(tagId: number) {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 10px;
+  gap: 2px 6px;
 }
 
 .post-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   cursor: pointer;
   transition: color var(--el-transition-duration-fast);
 }
 
-.post-tag:hover {
+.post-tag-icon {
+  color: var(--el-text-color-placeholder);
+  font-size: 13px;
+  transition: color var(--el-transition-duration-fast);
+}
+
+.post-tag:hover,
+.post-tag:hover .post-tag-icon {
   color: var(--el-color-primary);
 }
 
+/* 标签之间的间隔点 */
+.post-tag-sep {
+  color: var(--el-text-color-placeholder);
+  line-height: 1;
+}
+
 /* 标签页中与当前选中标签匹配的标签：常亮主色并加粗，与悬浮态区分 */
-.post-tag.is-active {
+.post-tag.is-active,
+.post-tag.is-active .post-tag-icon {
   color: var(--el-color-primary);
   font-weight: 500;
+}
+
+/* 主题切换：元信息文字、标签间隔点与分隔线平滑过渡 */
+.post-meta,
+.post-tag-sep {
+  transition: color 0.4s ease;
+}
+
+.post-meta > * + *::before {
+  transition: background-color 0.4s ease;
 }
 
 /* 中等宽度下元信息会换行，分隔线会悬在行首，改为仅用间距分隔 */

@@ -84,9 +84,5 @@ function formatArchiveDate(date: string) {
   .archive-title {
     white-space: normal;
   }
-
-  .archive-original {
-    margin-left: 0;
-  }
 }
 </style>

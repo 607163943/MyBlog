@@ -1,5 +1,11 @@
 import { request } from '@/util/request'
-import type { ArticleDTO, ArticlePageQuery, ArticleSortVO, ArticleVO } from '@/types/article'
+import type {
+  ArticleDTO,
+  ArticleDetailVO,
+  ArticlePageQuery,
+  ArticleSortVO,
+  ArticleVO,
+} from '@/types/article'
 import type { PageVO } from '@/types/common'
 
 /** 分页查询文章 */
@@ -15,9 +21,9 @@ export function getArticlePage(params: ArticlePageQuery) {
   })
 }
 
-/** 根据 ID 查询文章 */
+/** 根据 ID 查询文章详情 */
 export function getArticleById(id: number) {
-  return request<ArticleVO>({
+  return request<ArticleDetailVO>({
     url: `/article/${id}`,
     method: 'get',
   })

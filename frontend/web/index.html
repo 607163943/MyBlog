@@ -6,6 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="MyBlog 个人博客，记录开发实践，分享技术经验。">
     <title>MyBlog | 个人博客</title>
+    <script>
+      // 首屏防闪烁：在应用脚本执行前恢复上次选择的暗色主题与侧栏显隐状态
+      // （与 useTheme / useSidebar 共用存储键）
+      try {
+        if (localStorage.getItem('myblog-theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+          document.documentElement.style.colorScheme = 'dark'
+        }
+        if (localStorage.getItem('myblog-sidebar-hidden') === '1') {
+          document.documentElement.classList.add('sidebar-hidden')
+        }
+      } catch {
+        // localStorage 不可用时忽略，交给应用默认值（亮色主题、显示侧栏）
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>

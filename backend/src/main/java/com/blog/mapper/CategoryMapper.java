@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.blog.pojo.po.Category;
 import com.blog.pojo.vo.admin.CategoryRankVO;
-import com.blog.pojo.vo.admin.CategoryVO;
 import com.blog.pojo.vo.web.WebCategoryHotArticleVO;
 import com.blog.pojo.vo.web.WebCategoryVO;
 import org.apache.ibatis.annotations.Param;
@@ -17,11 +16,6 @@ import java.util.List;
 public interface CategoryMapper extends BaseMapper<Category> {
 
     /* ==================== 后台管理 ==================== */
-
-    /**
-     * 分页查询分类，复杂查询下沉到 XML 实现
-     */
-    IPage<CategoryVO> selectCategoryPage(IPage<CategoryVO> page, @Param("name") String name);
 
     /**
      * 分页查询分类文章数排行

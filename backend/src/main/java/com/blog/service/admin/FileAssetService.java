@@ -32,11 +32,6 @@ public interface FileAssetService extends IService<FileAsset> {
                                    String contentType, long fileSize, Integer uploaderId);
 
     /**
-     * 本地 /image URL 反查文件 ID；外链或未登记返回 null
-     */
-    Integer resolveFileAssetIdByUrl(String url);
-
-    /**
      * 从 Markdown / HTML 正文中提取本地图片并反查文件 ID，按首次出现顺序去重
      */
     List<Integer> resolveFileAssetIdsByContent(String content);

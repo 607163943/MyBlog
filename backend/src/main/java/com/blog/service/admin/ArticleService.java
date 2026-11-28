@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.blog.pojo.dto.admin.ArticleDTO;
 import com.blog.pojo.dto.admin.ArticlePageQueryDTO;
 import com.blog.pojo.po.Article;
+import com.blog.pojo.vo.admin.ArticleDetailVO;
 import com.blog.pojo.vo.admin.ArticleSortVO;
 import com.blog.pojo.vo.admin.ArticleVO;
 import com.blog.pojo.vo.PageVO;
@@ -21,9 +22,9 @@ public interface ArticleService extends IService<Article> {
     PageVO<ArticleVO> pageQuery(ArticlePageQueryDTO dto);
 
     /**
-     * 根据 ID 查询文章
+     * 根据 ID 查询文章详情
      */
-    ArticleVO getArticleById(Integer id);
+    ArticleDetailVO getArticleById(Integer id);
 
     /**
      * 新增文章

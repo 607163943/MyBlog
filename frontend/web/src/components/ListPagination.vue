@@ -37,13 +37,23 @@ function handleCurrentChange(page: number) {
   justify-content: center;
   padding: 10px 24px;
   border-radius: 999px;
-  background-color: var(--el-bg-color);
+  background-color: var(--app-card-bg);
+  transition: background-color 0.4s ease;
 }
 
 .list-pagination :deep(.el-pagination) {
   flex-wrap: wrap;
   justify-content: center;
   row-gap: 8px;
+}
+
+/* 页码、翻页按钮与总数的颜色随主题平滑过渡 */
+.list-pagination :deep(.el-pagination button),
+.list-pagination :deep(.el-pagination .el-pager li),
+.list-pagination :deep(.el-pagination__total) {
+  transition:
+    color 0.4s ease,
+    background-color 0.4s ease;
 }
 
 /* background 模式下默认按钮间距为 4px，这里略放大到 6px：

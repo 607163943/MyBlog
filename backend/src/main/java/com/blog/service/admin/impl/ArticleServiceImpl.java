@@ -1,6 +1,7 @@
 package com.blog.service.admin.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -9,7 +10,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.blog.common.Constants;
 import com.blog.enums.ArticleExceptionEnum;
 import com.blog.enums.CategoryExceptionEnum;
-import com.blog.enums.FileExceptionEnum;
 import com.blog.enums.TagExceptionEnum;
 import com.blog.exception.BusinessException;
 import com.blog.mapper.ArticleContributionMapper;
@@ -22,6 +22,7 @@ import com.blog.pojo.dto.admin.ArticlePageQueryDTO;
 import com.blog.pojo.dto.PageQueryDTO;
 import com.blog.pojo.po.Article;
 import com.blog.pojo.po.ArticleTag;
+import com.blog.pojo.vo.admin.ArticleDetailVO;
 import com.blog.pojo.vo.admin.ArticleSortVO;
 import com.blog.pojo.vo.admin.ArticleVO;
 import com.blog.pojo.vo.PageVO;
@@ -48,8 +49,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> implements ArticleService {
-
-    private static final int STATUS_DRAFT = 0;
     private static final int STATUS_PUBLISHED = 1;
 
     /**
@@ -86,32 +85,30 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     }
 
     @Override
-    public ArticleVO getArticleById(Integer id) {
-        if (id == null) {
+    public ArticleDetailVO getArticleById(Integer id) {
+        Article article = getById(id);
+        if (article == null) {
             throw new BusinessException(ArticleExceptionEnum.ARTICLE_NOT_FOUND);
         }
-        ArticleVO articleVO = baseMapper.selectArticleDetailById(id);
-        if (articleVO == null) {
-            throw new BusinessException(ArticleExceptionEnum.ARTICLE_NOT_FOUND);
-        }
-        articleVO.setTagIds(listTagIds(id));
-        return articleVO;
+        ArticleDetailVO articleDetailVO = BeanUtil.copyProperties(article, ArticleDetailVO.class);
+        articleDetailVO.setTagIds(listTagIds(id));
+        return articleDetailVO;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addArticle(ArticleDTO dto) {
-        String title = normalizeTitle(dto.getTitle());
+        String title = dto.getTitle().trim();
         String content = dto.getContent();
         Integer categoryId = normalizeCategory(dto.getCategoryId());
-        int status = dto.getStatus() == null ? STATUS_DRAFT : dto.getStatus();
+        int status = dto.getStatus();
 
-        String coverUrl = normalizeOptionalText(dto.getCover());
-        Integer coverFileId = resolveCoverFileId(dto.getCoverFileId(), coverUrl);
+        String coverUrl =dto.getCover().trim();
+        Integer coverFileId = dto.getCoverFileId();
 
         Article article = new Article();
         article.setTitle(title);
-        article.setDescription(normalizeOptionalText(dto.getDescription()));
+        article.setDescription(dto.getDescription().trim());
         article.setContent(content);
         article.setCover(resolveCoverUrl(coverFileId, coverUrl));
         article.setCoverFileId(coverFileId);
@@ -149,13 +146,13 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             throw new BusinessException(ArticleExceptionEnum.ARTICLE_NOT_FOUND);
         }
 
-        String title = normalizeTitle(dto.getTitle());
+        String title = dto.getTitle().trim();
         String content = dto.getContent();
         String coverUrl = normalizeOptionalText(dto.getCover());
-        Integer coverFileId = resolveCoverFileId(dto.getCoverFileId(), coverUrl);
+        Integer coverFileId = dto.getCoverFileId();
         Integer categoryId = normalizeCategory(
                 dto.getCategoryId() == null ? existing.getCategoryId() : dto.getCategoryId());
-        int status = dto.getStatus() == null ? existing.getStatus() : dto.getStatus();
+        int status =  dto.getStatus();
 
         // 首次发布时写入发布时间，之后编辑、重新发布均不再变更
         LocalDateTime publishTime = existing.getPublishTime();
@@ -276,22 +273,6 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     }
 
     /**
-     * 解析封面文件 ID：优先使用前端提交的 fileId，缺失时按本地 URL 反查
-     */
-    private Integer resolveCoverFileId(Integer requestedFileId, String coverUrl) {
-        if (requestedFileId != null) {
-            if (fileAssetService.getById(requestedFileId) == null) {
-                throw new BusinessException(FileExceptionEnum.FILE_NOT_FOUND);
-            }
-            return requestedFileId;
-        }
-        if (coverUrl == null || coverUrl.isEmpty()) {
-            return null;
-        }
-        return fileAssetService.resolveFileAssetIdByUrl(coverUrl);
-    }
-
-    /**
      * 解析到文件 ID 时按存储配置重建 URL，避免 URL 与 file_id 不一致
      */
     private String resolveCoverUrl(Integer coverFileId, String fallbackUrl) {
@@ -397,13 +378,6 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             throw new BusinessException(TagExceptionEnum.TAG_SELECTED_NOT_FOUND);
         }
         return normalizedTagIds;
-    }
-
-    /**
-     * 去除标题首尾空格
-     */
-    private String normalizeTitle(String title) {
-        return title.trim();
     }
 
     /**

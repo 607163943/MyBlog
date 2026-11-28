@@ -16,6 +16,7 @@ import { useArticleStore } from '@/stores/article'
 import { useSearchStore } from '@/stores/search'
 import type { CategoryVO } from '@/types/category'
 import CategoryPostDrawer from './CategoryPostDrawer.vue'
+import ThemeSwitch from './ThemeSwitch.vue'
 import TocIcon from './TocIcon.vue'
 
 interface NavItem {
@@ -188,6 +189,8 @@ function submitSearch() {
         </el-input>
       </div>
 
+      <ThemeSwitch class="header-theme" />
+
       <el-button
         class="menu-toggle"
         text
@@ -221,6 +224,11 @@ function submitSearch() {
             <span>{{ item.label }}</span>
           </el-menu-item>
         </el-menu>
+
+        <div class="drawer-theme">
+          <span>暗色主题</span>
+          <ThemeSwitch />
+        </div>
       </div>
     </el-drawer>
 
@@ -256,8 +264,16 @@ function submitSearch() {
   z-index: 100;
   border-bottom: 1px solid color-mix(in srgb, var(--el-border-color-lighter) 80%, transparent);
   background-color: color-mix(in srgb, var(--el-bg-color) 62%, transparent);
+  transition:
+    background-color 0.4s ease,
+    border-bottom-color 0.4s ease;
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+/* 暗色主题：与卡片底色保持一致 */
+html.dark .app-header {
+  background-color: var(--app-card-bg);
 }
 
 .header-inner {
@@ -295,6 +311,11 @@ function submitSearch() {
 .header-search-input {
   --el-input-border-radius: var(--el-border-radius-round);
   --el-input-height: 36px;
+}
+
+/* 桌面端主题开关：位于搜索框右侧，移动端收进导航抽屉 */
+.header-theme {
+  flex-shrink: 0;
 }
 
 .search-action {
@@ -344,11 +365,11 @@ function submitSearch() {
   color: var(--el-color-primary-light-3);
 }
 
-/* 桌面端右侧悬浮分类目录入口：蓝色圆角方块，与返回顶部按钮同列排列，避开滚动条 */
+/* 桌面端右侧悬浮分类目录入口：蓝色圆角方块，放在右下角工具组左侧，避免与竖向按钮列重叠 */
 .category-fab.el-button {
   position: fixed;
-  right: var(--app-gutter);
-  bottom: 88px;
+  right: calc(var(--app-gutter) + 56px);
+  bottom: 32px;
   z-index: 90;
   display: none;
   width: 44px;
@@ -375,6 +396,18 @@ function submitSearch() {
   padding-top: 8px;
 }
 
+/* 移动端抽屉内的主题切换行：与导航列表用同款分隔线对齐 */
+.drawer-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--el-border-color-lighter);
+  color: var(--el-text-color-regular);
+  font-size: 14px;
+}
+
 @media (min-width: 901px) {
   .category-fab.el-button {
     display: inline-flex;
@@ -383,7 +416,8 @@ function submitSearch() {
 
 @media (max-width: 900px) {
   .desktop-nav,
-  .header-search {
+  .header-search,
+  .header-theme {
     display: none;
   }
 

@@ -176,6 +176,7 @@ watch(visible, (open) => {
   min-height: 0;
   flex-direction: column;
   background-color: var(--el-bg-color);
+  transition: background-color 0.4s ease;
 }
 
 .category-drawer-head {
