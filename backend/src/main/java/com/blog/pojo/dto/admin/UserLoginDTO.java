@@ -21,7 +21,7 @@ public class UserLoginDTO {
     private String username;
 
     /**
-     * 登录密码（当前阶段为明文）
+     * 登录密码
      */
     @NotBlank(message = "用户名和密码不能为空")
     private String password;

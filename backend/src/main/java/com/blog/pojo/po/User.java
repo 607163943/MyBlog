@@ -30,7 +30,7 @@ public class User {
     private String username;
 
     /**
-     * 登录密码（当前阶段为明文）
+     * 登录密码（Hutool BCrypt 哈希，内置随机盐）
      */
     private String password;
 

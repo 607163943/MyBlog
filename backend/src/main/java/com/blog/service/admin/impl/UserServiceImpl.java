@@ -7,6 +7,7 @@ import cn.hutool.captcha.LineCaptcha;
 import cn.hutool.captcha.generator.RandomGenerator;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.crypto.digest.BCrypt;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -64,8 +65,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         String password = dto.getPassword();
 
         User user = getOne(new LambdaQueryWrapper<User>().eq(User::getUsername, username));
-        // 当前阶段密码暂用明文比对
-        if (user == null || !password.equals(user.getPassword())) {
+        // 密码以 Hutool BCrypt 哈希存储，使用内置随机盐校验
+        if (user == null || !BCrypt.checkpw(password, user.getPassword())) {
             throw new BusinessException(UserExceptionEnum.USERNAME_OR_PASSWORD_ERROR);
         }
 
@@ -156,8 +157,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (user == null) {
             throw new BusinessException(UserExceptionEnum.USER_NOT_FOUND);
         }
-        // 当前阶段密码暂用明文比对
-        if (!oldPassword.equals(user.getPassword())) {
+        if (!BCrypt.checkpw(oldPassword, user.getPassword())) {
             throw new BusinessException(UserExceptionEnum.OLD_PASSWORD_ERROR);
         }
         if (oldPassword.equals(newPassword)) {
@@ -166,7 +166,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         LambdaUpdateWrapper<User> wrapper = new LambdaUpdateWrapper<User>()
                 .eq(User::getId, user.getId())
-                .set(User::getPassword, newPassword);
+                .set(User::getPassword, BCrypt.hashpw(newPassword));
         update(wrapper);
     }
 }
