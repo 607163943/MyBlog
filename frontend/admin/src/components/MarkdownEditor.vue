@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { Crepe } from '@milkdown/crepe'
+import { setCodeMirrorTheme } from '@milkdown/crepe/feature/code-mirror'
 import '@milkdown/crepe/theme/common/style.css'
 import '@milkdown/crepe/theme/frame.css'
 import { uploadImage } from '@/api/upload'
@@ -67,6 +68,9 @@ onMounted(async () => {
   await instance.create()
   creating = false
 
+  // Crepe 默认给代码区套 oneDark 深色高亮，编辑器是浅色底，切换为 CodeMirror 默认浅色高亮
+  instance.editor.action(setCodeMirrorTheme([]))
+
   if (destroyed) {
     await instance.destroy()
     if (crepe === instance) {
@@ -112,6 +116,16 @@ onBeforeUnmount(() => {
     --crepe-font-default:
       'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial,
       sans-serif;
+
+    // 代码块：浅灰底 + 浅色高亮，便于在编辑器中辨识示例代码
+    .milkdown-code-block {
+      background: var(--el-fill-color-light);
+
+      .cm-editor,
+      .cm-gutters {
+        background: var(--el-fill-color-light);
+      }
+    }
 
     // 浮层（斜杠菜单 / 工具条 / 行首手柄）的高亮统一走 Element Plus 主色
     .milkdown-slash-menu,
